@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * MyDebug çalışma zamanı ajanı.
- * <p>Argümanlar ({@code |} ile ayrılır): {@code mode=run|debug}, {@code dirs=<derleme çıktı klasörlerini listeleyen dosya>}.
+ * <p>Argümanlar ({@code +} ya da {@code |} ile ayrılır; {@code dirs} sonda): {@code mode=run|debug}, {@code dirs=<derleme çıktı klasörlerini listeleyen dosya>}.
  * <ul>
  *   <li><b>run</b>: çıktı klasörlerindeki değişen .class dosyalarını ajan kendisi yükler (debugger gerekmez).</li>
  *   <li><b>debug</b>: sınıfları IDE HotSwap ile yükler; ajan yalnızca çerçeveleri (Spring, MyBatis) yeniler.</li>
@@ -35,7 +35,14 @@ public final class MyDebugAgent {
             String mode = "run";
             String dirsFile = null;
             if (args != null) {
-                for (String part : args.split("\\|")) {
+                // dirs sondadır ve değeri bir dosya yoludur: içinde ayırıcı karakter geçebilir, bölünmez.
+                int dirsAt = args.indexOf("dirs=");
+                if (dirsAt >= 0) {
+                    dirsFile = args.substring(dirsAt + 5).trim();
+                    args = args.substring(0, dirsAt);
+                }
+                // "+" yeni eklentilerden (sunucu başlatma betiklerinde güvenli), "|" eski sürümlerden.
+                for (String part : args.split("[|+]")) {
                     int eq = part.indexOf('=');
                     if (eq <= 0) continue;
                     String key = part.substring(0, eq).trim();

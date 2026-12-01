@@ -50,7 +50,9 @@ public final class EnhancedHotSwapPatcher extends JavaProgramPatcher {
             Path agent = agentJar();
             Path dirs = agent == null ? null : writeOutputDirs(javaParameters);
             if (agent != null && dirs != null) {
-                vm.add("-javaagent:" + agent + "=mode=" + (debug ? "debug" : "run") + "|dirs=" + dirs);
+                // '|' değil '+': uygulama sunucuları bir betikle (catalina.bat) başlar ve VM seçeneklerini tırnaksız
+                // açar; orada '|' kabuk sözdizimidir ve sunucu hiç başlamaz. dirs her zaman sonda olmalı.
+                vm.add("-javaagent:" + agent + "=mode=" + (debug ? "debug" : "run") + "+dirs=" + dirs);
                 if (run) AgentRuns.mark(configuration);
             }
         }
